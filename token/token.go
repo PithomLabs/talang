@@ -20,6 +20,9 @@ type TaToken struct {
 	Kind     Kind
 	Children []*TaToken
 	Keys     []string
+	// MissingReason classifies a Missing value (absent binding, null
+	// operand, unavailable input). Meaningful only when Kind is Missing.
+	MissingReason string
 }
 
 func New(text string, children ...*TaToken) *TaToken {
@@ -113,6 +116,17 @@ func NewNull() *TaToken {
 	return &b
 }
 
+// NewMissing builds a Missing value carrying a machine-readable reason.
+// Missing is distinct from Null: Null is an explicitly supplied null,
+// Missing means no usable value could be resolved.
+func NewMissing(reason string) *TaToken {
+	var b TaToken
+	b.Kind = Missing
+	b.MissingReason = reason
+	b.Children = []*TaToken{}
+	return &b
+}
+
 func NewList(children ...*TaToken) *TaToken {
 	var b TaToken
 	if children == nil {
@@ -176,6 +190,10 @@ func (b *TaToken) IsString() bool {
 
 func (b *TaToken) IsNull() bool {
 	return b.Kind == Null
+}
+
+func (b *TaToken) IsMissing() bool {
+	return b.Kind == Missing
 }
 
 func (b *TaToken) IsList() bool {
@@ -306,6 +324,8 @@ func Copy(dst *TaToken, src *TaToken) {
 		dst.Bool = src.Bool
 	case Time:
 		dst.Time = src.Time
+	case Missing:
+		dst.MissingReason = src.MissingReason
 	case Map:
 		dst.Keys = make([]string, len(src.Keys))
 		copy(dst.Keys, src.Keys)
@@ -353,6 +373,10 @@ func (b *TaToken) Stringify() string {
 		}
 		builder.WriteString(strings.Join(keys, ", "))
 		builder.WriteString("}")
+	} else if b.IsMissing() {
+		builder.WriteString("missing(")
+		builder.WriteString(b.MissingReason)
+		builder.WriteString(")")
 	} else if len(b.String) > 0 {
 		if b.IsString() {
 			builder.WriteRune('"')
@@ -382,6 +406,8 @@ func (b *TaToken) Equal(a *TaToken) bool {
 		return a.Time.Equal(b.Time)
 	case Null:
 		return true
+	case Missing:
+		return a.MissingReason == b.MissingReason
 	case Map:
 		if len(a.Keys) != len(b.Keys) {
 			return false
@@ -425,6 +451,9 @@ func (t *TaToken) MarshalJSON() ([]byte, error) {
 	}
 	if t.Kind&Null == Null {
 		keys["Null"] = true
+	}
+	if t.Kind&Missing == Missing {
+		keys["Missing"] = t.MissingReason
 	}
 	if t.Kind&List == List {
 		keys["List"] = t.Children

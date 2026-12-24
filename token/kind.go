@@ -8,14 +8,19 @@ import (
 type Kind int
 
 const (
-	Decimal    Kind = 1 << iota
-	String     Kind = 1 << iota
-	Boolean    Kind = 1 << iota
-	Time       Kind = 1 << iota
-	Null       Kind = 1 << iota
-	List       Kind = 1 << iota
-	Map        Kind = 1 << iota
-	Token      Kind = 1 << iota
+	Decimal Kind = 1 << iota
+	String  Kind = 1 << iota
+	Boolean Kind = 1 << iota
+	Time    Kind = 1 << iota
+	Null    Kind = 1 << iota
+	List    Kind = 1 << iota
+	Map     Kind = 1 << iota
+	Token   Kind = 1 << iota
+	// Missing marks a value that could not be resolved: an absent
+	// binding, or a null/unavailable input propagated through an
+	// operation. Missing is deliberately outside Atom/Any/Collection so
+	// strict signatures reject it unless they opt in.
+	Missing    Kind = 1 << iota
 	Atom       Kind = Decimal | String | Boolean | Time | Null
 	Collection Kind = List | Map
 	Any        Kind = Atom | Token | Collection
@@ -31,6 +36,7 @@ var kindStrings = map[Kind]string{
 	List:       strings.ToLower(List.String()),
 	Map:        strings.ToLower(Map.String()),
 	Token:      strings.ToLower(Token.String()),
+	Missing:    strings.ToLower(Missing.String()),
 	Atom:       strings.ToLower(Atom.String()),
 	Collection: strings.ToLower(Collection.String()),
 	Any:        strings.ToLower(Any.String()),
@@ -73,6 +79,9 @@ func (k Kind) String() string {
 		} else if v&Token == Token {
 			kinds = append(kinds, "Token")
 			v &= ^Token
+		} else if v&Missing == Missing {
+			kinds = append(kinds, "Missing")
+			v &= ^Missing
 		} else {
 			kinds = append(kinds, fmt.Sprintf("Unknown(%d)", v))
 			break
@@ -103,6 +112,8 @@ func KindFromString(s string) Kind {
 			v |= Map
 		case kindStrings[Token]:
 			v |= Token
+		case kindStrings[Missing]:
+			v |= Missing
 		case kindStrings[Atom]:
 			v |= Atom
 		case kindStrings[Collection]:
