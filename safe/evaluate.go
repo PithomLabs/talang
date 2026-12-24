@@ -66,11 +66,7 @@ func (e *Evaluator) Evaluate(ctx context.Context, source string, snapshot *token
 		return fail(CodeParse, err.Error(), "")
 	}
 	if err := checkTreeShape(ast, e.config.MaxNodes, e.config.MaxDepth); err != nil {
-		var snapErr *snapshotError
-		if errors.As(err, &snapErr) {
-			return fail(CodeEval, err.Error(), "")
-		}
-		return fail(CodeLimitNodes, err.Error(), "")
+		return fail(limitCode(err), err.Error(), "")
 	}
 	binding, err := prepareSnapshot(snapshot, e.config)
 	if err != nil {
@@ -78,7 +74,7 @@ func (e *Evaluator) Evaluate(ctx context.Context, source string, snapshot *token
 		if errors.As(err, &snapErr) {
 			return fail(CodeSnapshotInvalid, snapErr.Message, "")
 		}
-		return fail(CodeLimitNodes, err.Error(), "")
+		return fail(limitCode(err), err.Error(), "")
 	}
 
 	depth := e.config.MaxDepth
@@ -239,10 +235,10 @@ func walkTree(root *token.TaToken, maxNodes, maxDepth int, allowToken bool) erro
 		stack = stack[:len(stack)-1]
 		count++
 		if count > maxNodes {
-			return &limitError{Message: fmt.Sprintf("node count exceeds %d", maxNodes)}
+			return &limitError{Kind: CodeLimitNodes, Message: fmt.Sprintf("node count exceeds %d", maxNodes)}
 		}
 		if frame.depth > maxDepth {
-			return &limitError{Message: fmt.Sprintf("depth %d exceeds %d", frame.depth, maxDepth)}
+			return &limitError{Kind: CodeLimitDepth, Message: fmt.Sprintf("depth %d exceeds %d", frame.depth, maxDepth)}
 		}
 		if frame.token.Kind == token.Token && !allowToken {
 			return &snapshotError{Message: "snapshot must not contain executable blocks"}
@@ -258,10 +254,22 @@ func walkTree(root *token.TaToken, maxNodes, maxDepth int, allowToken bool) erro
 }
 
 type limitError struct {
+	Kind    string
 	Message string
 }
 
 func (e *limitError) Error() string { return e.Message }
+
+// limitCode maps shape violations to their truthful code. Anything
+// unexpected (for example a nil child on the AST path) is an internal
+// evaluation error, never a mislabeled limit.
+func limitCode(err error) string {
+	var limit *limitError
+	if errors.As(err, &limit) {
+		return limit.Kind
+	}
+	return CodeEval
+}
 
 type snapshotError struct {
 	Message string
