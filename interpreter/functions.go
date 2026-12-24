@@ -61,10 +61,6 @@ func (interp *Interpreter) GetFunction(signature *TaFunction) *TaFunction {
 }
 
 func (interp *Interpreter) registerCoreFunctions() error {
-	bindingSignature.sanitize()
-	setBindingSignature.sanitize()
-	templateSignature.sanitize()
-
 	// binding
 	interp.Functions = append(interp.Functions, bindingSignature)
 	interp.Functions = append(interp.Functions, setBindingSignature)
@@ -73,7 +69,8 @@ func (interp *Interpreter) registerCoreFunctions() error {
 	interp.Functions = append(interp.Functions, setTemplateSignature)
 	interp.Functions = append(interp.Functions, templateSignature)
 
-	// sanitize name
+	// sanitize the appended copies (never the package-level originals,
+	// which concurrent constructors share)
 	for i := range interp.Functions {
 		interp.Functions[i].sanitize()
 	}
