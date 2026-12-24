@@ -4,6 +4,7 @@ import (
 	"fmt"
 
 	cmpfn "github.com/PithomLabs/talang/corefn/cmp"
+	listfn "github.com/PithomLabs/talang/corefn/list"
 	mathfn "github.com/PithomLabs/talang/corefn/math"
 	"github.com/PithomLabs/talang/interpreter"
 	"github.com/PithomLabs/talang/token"
@@ -21,6 +22,41 @@ func guardNonZeroDivisor(name string, fn interpreter.TaFunction) interpreter.TaF
 			if arg.IsDecimal() && arg.Decimal.Cmp(zero) == 0 {
 				return nil, fmt.Errorf("%s: division by zero", name)
 			}
+		}
+		return inner(interp, args...)
+	}
+	return out
+}
+
+// guardDecimalElements enforces strict, total element semantics for
+// decimal aggregations: a Missing element yields Missing, a
+// non-decimal element is an evaluation error. The legacy functions
+// silently skip non-decimals.
+func guardDecimalElements(name string, fn interpreter.TaFunction) interpreter.TaFunction {
+	out := fn
+	inner := fn.Func
+	out.Func = func(interp *interpreter.Interpreter, args ...*token.TaToken) (*token.TaToken, error) {
+		for _, item := range args[0].Children {
+			if item.IsMissing() {
+				return item, nil
+			}
+			if !item.IsDecimal() {
+				return nil, fmt.Errorf("%s: non-decimal element (%s)", name, item.Kind.String())
+			}
+		}
+		return inner(interp, args...)
+	}
+	return out
+}
+
+// guardNonEmptyHead turns head-of-empty-list from a silent null into an
+// explicit Missing value.
+func guardNonEmptyHead(fn interpreter.TaFunction) interpreter.TaFunction {
+	out := fn
+	inner := fn.Func
+	out.Func = func(interp *interpreter.Interpreter, args ...*token.TaToken) (*token.TaToken, error) {
+		if len(args[0].Children) == 0 {
+			return token.NewMissing("empty list"), nil
 		}
 		return inner(interp, args...)
 	}
@@ -45,5 +81,11 @@ func reuseDefinitions() []fixedDef {
 		{name: "*", fn: mathfn.Mul, mode: modeStrict},
 		{name: "/", fn: guardNonZeroDivisor("/", mathfn.Div), mode: modeStrict},
 		{name: "mod", fn: guardNonZeroDivisor("mod", mathfn.Mod), mode: modeStrict},
+		{name: "count", fn: listfn.Count, mode: modeStrict},
+		{name: "min", fn: guardDecimalElements("min", listfn.Min), mode: modeStrict},
+		{name: "max", fn: guardDecimalElements("max", listfn.Max), mode: modeStrict},
+		{name: "head", fn: guardNonEmptyHead(listfn.Head), mode: modeStrict},
+		{name: "tail", fn: listfn.Tail, mode: modeStrict},
+		{name: "item", fn: listfn.Item, mode: modeStrict},
 	}
 }

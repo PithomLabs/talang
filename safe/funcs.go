@@ -6,6 +6,7 @@ import (
 
 	"github.com/PithomLabs/talang/interpreter"
 	"github.com/PithomLabs/talang/token"
+	"github.com/talon-one/decimal"
 )
 
 // maxEntryChars bounds one recorded call or outcome string.
@@ -265,6 +266,68 @@ var strictNotEqual = interpreter.TaFunction{
 	},
 }
 
+var safeExists = interpreter.TaFunction{
+	CommonSignature: interpreter.CommonSignature{
+		Name: "exists",
+		Arguments: []token.Kind{
+			token.Atom | token.Collection | token.Missing | token.Null,
+		},
+		Returns:     token.Boolean,
+		Description: "Presence check: false only for Missing; explicit null counts as present",
+	},
+	Func: func(_ *interpreter.Interpreter, args ...*token.TaToken) (*token.TaToken, error) {
+		return token.NewBool(!args[0].IsMissing()), nil
+	},
+}
+
+var safeIsEmpty = interpreter.TaFunction{
+	CommonSignature: interpreter.CommonSignature{
+		Name: "isEmpty",
+		Arguments: []token.Kind{
+			token.String | token.List | token.Missing | token.Null,
+		},
+		Returns:     token.Boolean,
+		Description: "Emptiness check over strings and lists; Missing stays missing, null is empty",
+	},
+	Func: func(_ *interpreter.Interpreter, args ...*token.TaToken) (*token.TaToken, error) {
+		arg := args[0]
+		switch {
+		case arg.IsMissing():
+			return arg, nil
+		case arg.IsNull():
+			return token.NewBool(true), nil
+		case arg.IsString():
+			return token.NewBool(len(arg.String) == 0), nil
+		case arg.IsList():
+			return token.NewBool(len(arg.Children) == 0), nil
+		default:
+			return nil, &typeMismatchError{msg: fmt.Sprintf("isEmpty: cannot test %s", arg.Kind.String())}
+		}
+	},
+}
+
+var safeSum = interpreter.TaFunction{
+	CommonSignature: interpreter.CommonSignature{
+		Name:        "sum",
+		Arguments:   []token.Kind{token.List},
+		Returns:     token.Decimal,
+		Description: "Total a list of decimals; a Missing element yields Missing",
+	},
+	Func: func(_ *interpreter.Interpreter, args ...*token.TaToken) (*token.TaToken, error) {
+		total := decimal.NewFromInt(0)
+		for _, item := range args[0].Children {
+			if item.IsMissing() {
+				return item, nil
+			}
+			if !item.IsDecimal() {
+				return nil, fmt.Errorf("sum: non-decimal element (%s)", item.Kind.String())
+			}
+			total = total.Add(item.Decimal)
+		}
+		return token.NewDecimal(total), nil
+	},
+}
+
 var safeResolve = interpreter.TaFunction{
 	CommonSignature: interpreter.CommonSignature{
 		Name:        ".",
@@ -319,6 +382,9 @@ func fixedDefinitions() []fixedDef {
 		{name: "=", fn: strictEqual, mode: modeStrict},
 		{name: "!=", fn: strictNotEqual, mode: modeStrict},
 		{name: ".", fn: safeResolve, mode: modeStrict},
+		{name: "exists", fn: safeExists, mode: modeInspect},
+		{name: "isEmpty", fn: safeIsEmpty, mode: modeInspect},
+		{name: "sum", fn: safeSum, mode: modeStrict},
 	}
 	return append(defs, reuseDefinitions()...)
 }
@@ -337,11 +403,12 @@ func fixedSet(rec *recorder) []interpreter.TaFunction {
 
 // fixedNames returns the registered function names for error
 // classification: a failed call naming a registered function is a type
-// error, anything else is an unknown function.
+// error, anything else is an unknown function. Names are lowercased to
+// match the dispatch walker's case-insensitive comparison.
 func fixedNames() map[string]bool {
 	names := make(map[string]bool)
 	for _, def := range fixedDefinitions() {
-		names[def.name] = true
+		names[strings.ToLower(def.name)] = true
 	}
 	return names
 }
