@@ -301,16 +301,47 @@ var safeResolve = interpreter.TaFunction{
 	},
 }
 
+// fixedDef is one fixed-set entry: the registered name, the function
+// and how Missing/Null arguments are treated.
+type fixedDef struct {
+	name string
+	fn   interpreter.TaFunction
+	mode nullMode
+}
+
+// fixedDefinitions is the single source of truth for the fixed function
+// set, shared by registry assembly and error classification.
+func fixedDefinitions() []fixedDef {
+	defs := []fixedDef{
+		{name: "and", fn: kleeneAnd, mode: modeKleene},
+		{name: "or", fn: kleeneOr, mode: modeKleene},
+		{name: "not", fn: kleeneNot, mode: modeKleene},
+		{name: "=", fn: strictEqual, mode: modeStrict},
+		{name: "!=", fn: strictNotEqual, mode: modeStrict},
+		{name: ".", fn: safeResolve, mode: modeStrict},
+	}
+	return append(defs, reuseDefinitions()...)
+}
+
 // fixedSet assembles the evaluator's private registry. Every function is
 // wrapped for Missing propagation and call tracing; nothing is shared
 // between evaluations.
 func fixedSet(rec *recorder) []interpreter.TaFunction {
-	return []interpreter.TaFunction{
-		wrap("and", kleeneAnd, rec, modeKleene),
-		wrap("or", kleeneOr, rec, modeKleene),
-		wrap("not", kleeneNot, rec, modeKleene),
-		wrap("=", strictEqual, rec, modeStrict),
-		wrap("!=", strictNotEqual, rec, modeStrict),
-		wrap(".", safeResolve, rec, modeStrict),
+	defs := fixedDefinitions()
+	set := make([]interpreter.TaFunction, 0, len(defs))
+	for _, def := range defs {
+		set = append(set, wrap(def.name, def.fn, rec, def.mode))
 	}
+	return set
+}
+
+// fixedNames returns the registered function names for error
+// classification: a failed call naming a registered function is a type
+// error, anything else is an unknown function.
+func fixedNames() map[string]bool {
+	names := make(map[string]bool)
+	for _, def := range fixedDefinitions() {
+		names[def.name] = true
+	}
+	return names
 }

@@ -2,6 +2,7 @@ package safe
 
 import (
 	"errors"
+	"strings"
 
 	"github.com/PithomLabs/talang/interpreter"
 	"github.com/PithomLabs/talang/token"
@@ -74,9 +75,39 @@ func (r *Result) GetError() *EvalError {
 	return r.Error
 }
 
+// classifyNotFound distinguishes an unknown function from a type or
+// arity mismatch. Collected post-evaluation errors prove a type
+// mismatch; otherwise the called name decides, because the dispatch
+// pre-filter skips non-matching candidates silently.
+func classifyNotFound(message string, collected int) *EvalError {
+	if collected > 0 {
+		return &EvalError{Code: CodeType, Message: message}
+	}
+	if fixedNames()[calledName(message)] {
+		return &EvalError{Code: CodeType, Message: message}
+	}
+	return &EvalError{Code: CodeUnknownFunction, Message: message}
+}
+
+// calledName extracts the head symbol from a "Found no function for
+// `(head ...)'" message. It returns "" when the shape is unexpected,
+// which classifies as an unknown function.
+func calledName(message string) string {
+	start := strings.Index(message, "`(")
+	if start < 0 {
+		return ""
+	}
+	rest := message[start+2:]
+	end := strings.IndexAny(rest, " )")
+	if end <= 0 {
+		return ""
+	}
+	return strings.ToLower(rest[:end])
+}
+
 // mapInterpreterError classifies an interpreter failure. Limit errors
-// are detected through any wrapping; unknown functions (no candidate
-// signatures) are distinguished from type or arity mismatches.
+// are detected through any wrapping; unknown functions are
+// distinguished from type or arity mismatches.
 func mapInterpreterError(err error) *EvalError {
 	var steps interpreter.StepBudgetExceededError
 	if errors.As(err, &steps) {
@@ -96,17 +127,11 @@ func mapInterpreterError(err error) *EvalError {
 	}
 	var notFound interpreter.FunctionNotFoundError
 	if errors.As(err, &notFound) {
-		if len(notFound.CollectedErrors) == 0 {
-			return &EvalError{Code: CodeUnknownFunction, Message: notFound.Error()}
-		}
-		return &EvalError{Code: CodeType, Message: notFound.Error()}
+		return classifyNotFound(notFound.Error(), len(notFound.CollectedErrors))
 	}
 	var notFoundPtr *interpreter.FunctionNotFoundError
 	if errors.As(err, &notFoundPtr) {
-		if len(notFoundPtr.CollectedErrors) == 0 {
-			return &EvalError{Code: CodeUnknownFunction, Message: notFoundPtr.Error()}
-		}
-		return &EvalError{Code: CodeType, Message: notFoundPtr.Error()}
+		return classifyNotFound(notFoundPtr.Error(), len(notFoundPtr.CollectedErrors))
 	}
 	var mismatch *typeMismatchError
 	if errors.As(err, &mismatch) {
