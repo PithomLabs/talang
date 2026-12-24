@@ -6,10 +6,24 @@ import (
 	cmpfn "github.com/PithomLabs/talang/corefn/cmp"
 	listfn "github.com/PithomLabs/talang/corefn/list"
 	mathfn "github.com/PithomLabs/talang/corefn/math"
+	stringfn "github.com/PithomLabs/talang/corefn/string"
+	timefn "github.com/PithomLabs/talang/corefn/time"
 	"github.com/PithomLabs/talang/interpreter"
 	"github.com/PithomLabs/talang/token"
 	"github.com/talon-one/decimal"
 )
+
+// safeDay reuses the audited day-of-month extraction under the plan's
+// `day` name; the legacy `monthDay` name is not registered.
+var safeDay = interpreter.TaFunction{
+	CommonSignature: interpreter.CommonSignature{
+		Name:        "day",
+		Arguments:   []token.Kind{token.Time},
+		Returns:     token.String,
+		Description: "Extract the day of month (1-31) from a time",
+	},
+	Func: timefn.MonthDay.Func,
+}
 
 // guardNonZeroDivisor rejects zero divisors before the wrapped division
 // or modulo runs: the decimal library would otherwise produce infinities.
@@ -87,5 +101,18 @@ func reuseDefinitions() []fixedDef {
 		{name: "head", fn: guardNonEmptyHead(listfn.Head), mode: modeStrict},
 		{name: "tail", fn: listfn.Tail, mode: modeStrict},
 		{name: "item", fn: listfn.Item, mode: modeStrict},
+		{name: "contains", fn: stringfn.Contains, mode: modeStrict},
+		{name: "startsWith", fn: stringfn.StartsWith, mode: modeStrict},
+		{name: "endsWith", fn: stringfn.EndsWith, mode: modeStrict},
+		{name: "before", fn: timefn.Before, mode: modeStrict},
+		{name: "after", fn: timefn.After, mode: modeStrict},
+		{name: "betweenTimes", fn: timefn.BetweenTimes, mode: modeStrict},
+		{name: "parseTime", fn: timefn.ParseTime, mode: modeStrict},
+		{name: "formatTime", fn: timefn.FormatTime, mode: modeStrict},
+		{name: "year", fn: timefn.Year, mode: modeStrict},
+		{name: "month", fn: timefn.Month, mode: modeStrict},
+		{name: "day", fn: safeDay, mode: modeStrict},
+		{name: "hour", fn: timefn.Hour, mode: modeStrict},
+		{name: "minute", fn: timefn.Minute, mode: modeStrict},
 	}
 }

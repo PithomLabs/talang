@@ -328,6 +328,23 @@ var safeSum = interpreter.TaFunction{
 	},
 }
 
+var safeConcat = interpreter.TaFunction{
+	CommonSignature: interpreter.CommonSignature{
+		Name:        "concat",
+		IsVariadic:  true,
+		Arguments:   []token.Kind{token.String, token.String, token.String},
+		Returns:     token.String,
+		Description: "Join strings; the legacy concat aliases numeric addition and is not adopted",
+	},
+	Func: func(_ *interpreter.Interpreter, args ...*token.TaToken) (*token.TaToken, error) {
+		var b strings.Builder
+		for _, arg := range args {
+			b.WriteString(arg.String)
+		}
+		return token.NewString(b.String()), nil
+	},
+}
+
 var safeResolve = interpreter.TaFunction{
 	CommonSignature: interpreter.CommonSignature{
 		Name:        ".",
@@ -385,6 +402,7 @@ func fixedDefinitions() []fixedDef {
 		{name: "exists", fn: safeExists, mode: modeInspect},
 		{name: "isEmpty", fn: safeIsEmpty, mode: modeInspect},
 		{name: "sum", fn: safeSum, mode: modeStrict},
+		{name: "concat", fn: safeConcat, mode: modeStrict},
 	}
 	return append(defs, reuseDefinitions()...)
 }
