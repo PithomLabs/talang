@@ -23,10 +23,10 @@ tasks:
       - go test -race -count=1 ./...
 
   fuzz:
-    desc: Fuzz the parser/evaluator (FuzzParseAndEvaluate seed corpus + timed run)
+    desc: Fuzz the safe pipeline (FuzzEvaluate seed corpus + timed run)
     cmds:
-      - go test -run='FuzzParseAndEvaluate' ./interpreter/
-      - go test -run=NONE -fuzz='FuzzParseAndEvaluate' -fuzztime=30s ./interpreter/
+      - go test -run='FuzzEvaluate' ./safe/
+      - go test -run=NONE -fuzz='FuzzEvaluate' -fuzztime=30s ./safe/
 
   lint:
     desc: Static checks (gofmt clean, vet)

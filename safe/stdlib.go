@@ -104,6 +104,7 @@ func reuseDefinitions() []fixedDef {
 		{name: "contains", fn: stringfn.Contains, mode: modeStrict},
 		{name: "startsWith", fn: stringfn.StartsWith, mode: modeStrict},
 		{name: "endsWith", fn: stringfn.EndsWith, mode: modeStrict},
+		{name: "concat", fn: stringfn.Concat, mode: modeStrict},
 		{name: "before", fn: timefn.Before, mode: modeStrict},
 		{name: "after", fn: timefn.After, mode: modeStrict},
 		{name: "betweenTimes", fn: timefn.BetweenTimes, mode: modeStrict},
