@@ -44,7 +44,7 @@ tasks:
     cmds:
       - task: check
       - task: race
-      - cmd: '! go list -m all | grep -E "readline|kingpin|fatih/color"'
+      - cmd: test -z "$(go list -m all | grep -E 'readline|kingpin|fatih/color' || true)"
         ignore_error: false
       - cmd: test -z "$(git status --porcelain)"
         ignore_error: false
