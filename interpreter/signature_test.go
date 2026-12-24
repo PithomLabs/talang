@@ -3,8 +3,8 @@ package interpreter
 import (
 	"testing"
 
+	"github.com/PithomLabs/talang/token"
 	"github.com/stretchr/testify/require"
-	"github.com/talon-one/talang/token"
 )
 
 func TestMatchesArguments(t *testing.T) {

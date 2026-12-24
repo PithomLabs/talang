@@ -26,7 +26,7 @@ func mustPrint(n int, err error) {
 
 func createDirtyFile(buf *bytes.Buffer, astFile *ast.File) {
 	mustPrint(fmt.Fprintf(buf, "package %s\n", *pkg))
-	mustPrint(io.WriteString(buf, "import \"github.com/talon-one/talang/interpreter\"\n"))
+	mustPrint(io.WriteString(buf, "import \"github.com/PithomLabs/talang/interpreter\"\n"))
 
 	mustPrint(io.WriteString(buf, "func AllOperations() []interpreter.TaFunction {\nreturn []interpreter.TaFunction{\n"))
 	for _, d := range astFile.Decls {

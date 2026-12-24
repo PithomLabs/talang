@@ -1,0 +1,50 @@
+version: '3'
+
+# Canonical workflow for the PithomLabs Talang fork. The legacy Makefile
+# remains for reference but is not required: every routine operation below
+# runs through these tasks.
+
+tasks:
+  check:
+    desc: Format check, vet, and build the library module
+    cmds:
+      - test -z "$(gofmt -l .)"
+      - go vet ./...
+      - go build ./...
+
+  test:
+    desc: Run the library test suite once
+    cmds:
+      - go test -count=1 ./...
+
+  race:
+    desc: Run the library test suite with the race detector
+    cmds:
+      - go test -race -count=1 ./...
+
+  fuzz:
+    desc: Fuzz the parser/evaluator (FuzzParseAndEvaluate seed corpus + timed run)
+    cmds:
+      - go test -run='FuzzParseAndEvaluate' ./interpreter/
+      - go test -run=NONE -fuzz='FuzzParseAndEvaluate' -fuzztime=30s ./interpreter/
+
+  lint:
+    desc: Static checks (gofmt clean, vet)
+    cmds:
+      - test -z "$(gofmt -l .)"
+      - go vet ./...
+
+  cli:build:
+    desc: Build the separate CLI/playground module
+    cmds:
+      - cd cmd/talang-cli && go build ./...
+
+  release:verify:
+    desc: Pre-release gate; creates no tag and pushes nothing
+    cmds:
+      - task: check
+      - task: race
+      - cmd: '! go list -m all | grep -E "readline|kingpin|fatih/color"'
+        ignore_error: false
+      - cmd: test -z "$(git status --porcelain)"
+        ignore_error: false

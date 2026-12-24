@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/PithomLabs/talang/token"
 	"github.com/pkg/errors"
-	"github.com/talon-one/talang/token"
 )
 
 var coreFunctions []TaFunction

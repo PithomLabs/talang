@@ -7,8 +7,8 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/talon-one/talang/lexer"
-	"github.com/talon-one/talang/token"
+	"github.com/PithomLabs/talang/lexer"
+	"github.com/PithomLabs/talang/token"
 )
 
 func TestFuncToRunWalkerNonVariadic(t *testing.T) {

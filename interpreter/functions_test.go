@@ -4,11 +4,11 @@ import (
 	"errors"
 	"testing"
 
+	"github.com/PithomLabs/talang/interpreter"
+	"github.com/PithomLabs/talang/lexer"
+	helpers "github.com/PithomLabs/talang/testhelpers"
+	"github.com/PithomLabs/talang/token"
 	"github.com/stretchr/testify/require"
-	"github.com/talon-one/talang/interpreter"
-	"github.com/talon-one/talang/lexer"
-	helpers "github.com/talon-one/talang/testhelpers"
-	"github.com/talon-one/talang/token"
 )
 
 func getError(result interface{}, err error) error {
@@ -341,7 +341,7 @@ func TestFunctionUnexpectedReturn(t *testing.T) {
 	require.Error(t, getError(interp.LexAndEvaluate("(fn1)")))
 }
 
-//  a function does not return a value and error
+// a function does not return a value and error
 func TestFunctionNoReturnValue(t *testing.T) {
 	interp := helpers.MustNewInterpreterWithLogger()
 	interp.MustRegisterFunction(interpreter.TaFunction{

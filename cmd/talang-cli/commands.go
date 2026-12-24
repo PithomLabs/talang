@@ -10,8 +10,8 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/PithomLabs/talang/interpreter"
 	"github.com/fatih/color"
-	"github.com/talon-one/talang/interpreter"
 )
 
 type commandDef struct {

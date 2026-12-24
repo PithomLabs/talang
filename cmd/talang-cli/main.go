@@ -5,10 +5,10 @@ import (
 	"runtime"
 	"strings"
 
+	"github.com/PithomLabs/talang/interpreter"
 	"github.com/chzyer/readline"
-	"github.com/talon-one/talang/interpreter"
 
-	"github.com/talon-one/talang"
+	"github.com/PithomLabs/talang"
 	"gopkg.in/alecthomas/kingpin.v2"
 )
 

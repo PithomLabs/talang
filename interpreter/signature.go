@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/talon-one/talang/token"
+	"github.com/PithomLabs/talang/token"
 )
 
 type TaFunc func(*Interpreter, ...*token.TaToken) (*token.TaToken, error)

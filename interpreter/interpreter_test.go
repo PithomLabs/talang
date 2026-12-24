@@ -5,13 +5,13 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/talon-one/talang/lexer"
+	"github.com/PithomLabs/talang/lexer"
 
+	"github.com/PithomLabs/talang/interpreter"
+	helpers "github.com/PithomLabs/talang/testhelpers"
+	"github.com/PithomLabs/talang/token"
 	"github.com/stretchr/testify/require"
 	"github.com/talon-one/decimal"
-	"github.com/talon-one/talang/interpreter"
-	helpers "github.com/talon-one/talang/testhelpers"
-	"github.com/talon-one/talang/token"
 )
 
 func TestInterpreter(t *testing.T) {
@@ -474,11 +474,7 @@ func TestMustLexAndEvaluate(t *testing.T) {
 
 func TestEvaluateResultIsBlock(t *testing.T) {
 	helpers.RunTests(t,
-		helpers.Test{
-			`FN Hello World`,
-			nil,
-			token.New("FN", token.NewString("Hello"), token.NewString("World")),
-		},
+		helpers.Test{Input: `FN Hello World`, Binding: nil, Expected: token.New("FN", token.NewString("Hello"), token.NewString("World"))},
 	)
 }
 
@@ -561,7 +557,6 @@ func TestDryRun(t *testing.T) {
 			},
 			Func: func(interp *interpreter.Interpreter, args ...*token.TaToken) (*token.TaToken, error) {
 				panic("Function should have not been run")
-				return nil, nil
 			},
 		},
 	)
@@ -588,11 +583,7 @@ func TestDryRun(t *testing.T) {
 
 func TestMultipleFuncCall(t *testing.T) {
 	helpers.RunTests(t,
-		helpers.Test{
-			"((set Integer 2) (+ (. Integer) 1))",
-			nil,
-			token.NewDecimalFromInt(3),
-		},
+		helpers.Test{Input: "((set Integer 2) (+ (. Integer) 1))", Binding: nil, Expected: token.NewDecimalFromInt(3)},
 	)
 }
 

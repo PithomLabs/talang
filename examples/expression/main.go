@@ -3,7 +3,7 @@ package main
 import (
 	"fmt"
 
-	"github.com/talon-one/talang"
+	"github.com/PithomLabs/talang"
 )
 
 func main() {

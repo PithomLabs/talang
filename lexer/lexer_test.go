@@ -4,8 +4,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/PithomLabs/talang/token"
 	"github.com/stretchr/testify/require"
-	"github.com/talon-one/talang/token"
 )
 
 func TestLexer(t *testing.T) {

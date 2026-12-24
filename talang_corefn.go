@@ -1,11 +1,11 @@
 package talang
 
 import (
-	_ "github.com/talon-one/talang/corefn/cmp"
-	_ "github.com/talon-one/talang/corefn/list"
-	_ "github.com/talon-one/talang/corefn/mapping"
-	_ "github.com/talon-one/talang/corefn/math"
-	_ "github.com/talon-one/talang/corefn/misc"
-	_ "github.com/talon-one/talang/corefn/string"
-	_ "github.com/talon-one/talang/corefn/time"
+	_ "github.com/PithomLabs/talang/corefn/cmp"
+	_ "github.com/PithomLabs/talang/corefn/list"
+	_ "github.com/PithomLabs/talang/corefn/mapping"
+	_ "github.com/PithomLabs/talang/corefn/math"
+	_ "github.com/PithomLabs/talang/corefn/misc"
+	_ "github.com/PithomLabs/talang/corefn/string"
+	_ "github.com/PithomLabs/talang/corefn/time"
 )

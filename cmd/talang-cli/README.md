@@ -2,7 +2,7 @@
 
 ## Installation
 ```bash
-go get github.com/talon-one/talang/cmd/talang-cli
+go get github.com/PithomLabs/talang/cmd/talang-cli
 ```
 
 ## Usage

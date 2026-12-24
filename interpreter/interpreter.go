@@ -4,10 +4,10 @@ import (
 	"context"
 	"log"
 
+	"github.com/PithomLabs/talang/token"
 	"github.com/pkg/errors"
-	"github.com/talon-one/talang/token"
 
-	lexer "github.com/talon-one/talang/lexer"
+	lexer "github.com/PithomLabs/talang/lexer"
 )
 
 type Interpreter struct {

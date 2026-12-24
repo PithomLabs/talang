@@ -3,11 +3,11 @@ package interpreter_test
 import (
 	"testing"
 
+	"github.com/PithomLabs/talang/interpreter"
+	"github.com/PithomLabs/talang/lexer"
+	helpers "github.com/PithomLabs/talang/testhelpers"
+	"github.com/PithomLabs/talang/token"
 	"github.com/stretchr/testify/require"
-	"github.com/talon-one/talang/interpreter"
-	"github.com/talon-one/talang/lexer"
-	helpers "github.com/talon-one/talang/testhelpers"
-	"github.com/talon-one/talang/token"
 )
 
 func TestTemplate(t *testing.T) {
@@ -105,22 +105,15 @@ func TestSetTemplate(t *testing.T) {
 	interp.MustLexAndEvaluate(`(setTemplate "plus(Decimal, Decimal)Decimal" (+ (# 0) (# 1)))`)
 
 	helpers.RunTestsWithInterpreter(t, interp,
-		helpers.Test{
-			"(! plus 1 2)",
-			nil,
-			token.NewDecimalFromInt(3),
-		},
+		helpers.Test{Input: "(! plus 1 2)", Binding: nil, Expected: token.NewDecimalFromInt(3)},
 	)
 
 	interp.MustLexAndEvaluate(`(setTemplate "plusBinding(Decimal)Decimal" (+ (. Integer) (# 0)))`)
 
 	helpers.RunTestsWithInterpreter(t, interp,
-		helpers.Test{
-			"(! plusBinding 2)",
-			token.NewMap(map[string]*token.TaToken{
-				"Integer": token.NewDecimalFromInt(1),
-			}),
-			token.NewDecimalFromInt(3),
+		helpers.Test{Input: "(! plusBinding 2)", Binding: token.NewMap(map[string]*token.TaToken{
+			"Integer": token.NewDecimalFromInt(1),
+		}), Expected: token.NewDecimalFromInt(3),
 		},
 	)
 }

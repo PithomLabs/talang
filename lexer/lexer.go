@@ -3,8 +3,8 @@ package lexer
 import (
 	"unicode/utf8"
 
-	"github.com/talon-one/talang/lexer/unquote"
-	"github.com/talon-one/talang/token"
+	"github.com/PithomLabs/talang/lexer/unquote"
+	"github.com/PithomLabs/talang/token"
 )
 
 func MustLex(str string) *token.TaToken {

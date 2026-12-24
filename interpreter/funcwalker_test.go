@@ -3,9 +3,9 @@ package interpreter
 import (
 	"testing"
 
+	"github.com/PithomLabs/talang/lexer"
+	"github.com/PithomLabs/talang/token"
 	"github.com/stretchr/testify/require"
-	"github.com/talon-one/talang/lexer"
-	"github.com/talon-one/talang/token"
 )
 
 func TestFuncWalker(t *testing.T) {

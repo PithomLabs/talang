@@ -6,9 +6,9 @@ import (
 	"strconv"
 	"time"
 
+	"github.com/PithomLabs/talang/interpreter"
+	"github.com/PithomLabs/talang/token"
 	"github.com/araddon/dateparse"
-	"github.com/talon-one/talang/interpreter"
-	"github.com/talon-one/talang/token"
 	"github.com/vjeantet/jodaTime"
 )
 

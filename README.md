@@ -1,4 +1,4 @@
-[![Travis](https://img.shields.io/travis/talon-one/talang.svg)](https://travis-ci.org/talon-one/talang) [![Codecov](https://img.shields.io/codecov/c/github/talon-one/talang.svg)](https://codecov.io/gh/talon-one/talang) [![GoDoc](https://godoc.org/github.com/talon-one/talang?status.svg)](https://godoc.org/github.com/talon-one/talang) [![go-report](https://goreportcard.com/badge/github.com/talon-one/talang)](https://goreportcard.com/report/github.com/talon-one/talang)
+[![Travis](https://img.shields.io/travis/talon-one/talang.svg)](https://travis-ci.org/PithomLabs/talang) [![Codecov](https://img.shields.io/codecov/c/github/talon-one/talang.svg)](https://codecov.io/gh/PithomLabs/talang) [![GoDoc](https://godoc.org/github.com/PithomLabs/talang?status.svg)](https://godoc.org/github.com/PithomLabs/talang) [![go-report](https://goreportcard.com/badge/github.com/PithomLabs/talang)](https://goreportcard.com/report/github.com/PithomLabs/talang)
 
 Talang
 ==================
@@ -43,7 +43,7 @@ When you desire a language, customizable, expandable, with no compiling time and
 
 Get the package:
 
-    $ go get github.com/talon-one/talang
+    $ go get github.com/PithomLabs/talang
 
 Then import it and use the Interpreter:
 
@@ -57,7 +57,7 @@ fmt.Println(result.Stringify()) // 3
 ```
 
 
-You can refer to the [examples](https://github.com/talon-one/talang/tree/master/examples) folder for more examples and usages.
+You can refer to the [examples](https://github.com/PithomLabs/talang/tree/master/examples) folder for more examples and usages.
 
 [Here](https://talon-one.github.io/talang/docs/functions) you can see a list of the embedded function in the language.
 
@@ -65,13 +65,13 @@ You can refer to the [examples](https://github.com/talon-one/talang/tree/master/
 
 Check out our brand new playground at https://talang-land.talon.one/.
 
-Or alternatively, get our [CLI](https://github.com/talon-one/talang/tree/master/cmd/talang-cli) locally and play with Talang in your consolse!
+Or alternatively, get our [CLI](https://github.com/PithomLabs/talang/tree/master/cmd/talang-cli) locally and play with Talang in your consolse!
 
 ## Contributing
 
-We have collected notes on how to contribute to this project in [CONTRIBUTING.md](https://github.com/talon-one/talang/tree/master/CONTRIBUTING.md).
+We have collected notes on how to contribute to this project in [CONTRIBUTING.md](https://github.com/PithomLabs/talang/tree/master/CONTRIBUTING.md).
 
 
 ## License
 
-Talang is released under the [MIT License](https://github.com/talon-one/talang/tree/master/LICENSE).
+Talang is released under the [MIT License](https://github.com/PithomLabs/talang/tree/master/LICENSE).

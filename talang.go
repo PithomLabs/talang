@@ -4,9 +4,9 @@ package talang
 // for convenience all important stuff is here
 
 import (
-	"github.com/talon-one/talang/interpreter"
-	"github.com/talon-one/talang/lexer"
-	"github.com/talon-one/talang/token"
+	"github.com/PithomLabs/talang/interpreter"
+	"github.com/PithomLabs/talang/lexer"
+	"github.com/PithomLabs/talang/token"
 )
 
 type Interpreter struct {

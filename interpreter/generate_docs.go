@@ -17,8 +17,8 @@ import (
 	"html/template"
 	texttemplate "text/template"
 
-	"github.com/talon-one/talang"
-	"github.com/talon-one/talang/interpreter"
+	"github.com/PithomLabs/talang"
+	"github.com/PithomLabs/talang/interpreter"
 )
 
 var flagOutput = flag.String("format", "md", "format to use for output")

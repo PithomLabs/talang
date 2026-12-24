@@ -7,10 +7,10 @@ import (
 
 	"github.com/pkg/errors"
 
+	"github.com/PithomLabs/talang"
+	"github.com/PithomLabs/talang/interpreter"
+	"github.com/PithomLabs/talang/token"
 	"github.com/stretchr/testify/require"
-	"github.com/talon-one/talang"
-	"github.com/talon-one/talang/interpreter"
-	"github.com/talon-one/talang/token"
 )
 
 func init() {

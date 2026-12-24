@@ -5,10 +5,10 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/PithomLabs/talang/interpreter"
+	"github.com/PithomLabs/talang/token"
 	"github.com/pkg/errors"
 	"github.com/talon-one/decimal"
-	"github.com/talon-one/talang/interpreter"
-	"github.com/talon-one/talang/token"
 )
 
 func init() {

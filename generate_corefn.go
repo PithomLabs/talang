@@ -27,7 +27,7 @@ func createDirtyFile(buf *bytes.Buffer, imports []string) {
 	mustPrint(fmt.Fprintf(buf, "package %s\n", *pkg))
 	mustPrint(io.WriteString(buf, "import (\n"))
 	for i := 0; i < len(imports); i++ {
-		mustPrint(fmt.Fprintf(buf, "_ \"github.com/talon-one/talang/corefn/%s\"\n", imports[i]))
+		mustPrint(fmt.Fprintf(buf, "_ \"github.com/PithomLabs/talang/corefn/%s\"\n", imports[i]))
 	}
 	mustPrint(io.WriteString(buf, ")\n"))
 }
