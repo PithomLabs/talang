@@ -8,12 +8,6 @@ import (
 	"github.com/pkg/errors"
 )
 
-func init() {
-	if err := interpreter.RegisterCoreFunction(AllOperations()...); err != nil {
-		panic(err)
-	}
-}
-
 var Equal = interpreter.TaFunction{
 	CommonSignature: interpreter.CommonSignature{
 		Name:       "=",

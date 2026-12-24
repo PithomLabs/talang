@@ -33,6 +33,13 @@ func (err FunctionNotFoundError) Error() string {
 	return builder.String()
 }
 
+// Unwrap exposes collected signature errors so callers can distinguish
+// an unknown function (no collected errors) from a type or arity
+// mismatch (collected FunctionNotRanError values).
+func (err FunctionNotFoundError) Unwrap() []error {
+	return err.CollectedErrors
+}
+
 type FunctionError struct {
 	function   *TaFunction
 	StackTrace error
@@ -41,6 +48,10 @@ type FunctionError struct {
 
 func (err FunctionError) Error() string {
 	return fmt.Sprintf("Error in function `%s': %s", err.function.CommonSignature.String(), err.error.Error())
+}
+
+func (err FunctionError) Unwrap() error {
+	return err.error
 }
 
 type FunctionErrors struct {
@@ -61,6 +72,14 @@ func (err FunctionErrors) Error() string {
 	return builder.String()
 }
 
+func (err FunctionErrors) Unwrap() []error {
+	errs := make([]error, len(err.Errors))
+	for i := range err.Errors {
+		errs[i] = err.Errors[i]
+	}
+	return errs
+}
+
 type FunctionNotRanError struct {
 	function *TaFunction
 	Reason   error
@@ -68,4 +87,28 @@ type FunctionNotRanError struct {
 
 func (err FunctionNotRanError) Error() string {
 	return fmt.Sprintf("Not Running Function `%s': %s", err.function.CommonSignature.String(), err.Reason.Error())
+}
+
+// StepBudgetExceededError reports that evaluation consumed more steps
+// than MaxSteps allows. The step count resets on every Evaluate call.
+type StepBudgetExceededError struct {
+	Limit int
+}
+
+func (err StepBudgetExceededError) Error() string {
+	return fmt.Sprintf("Step budget (%d) exceeded", err.Limit)
+}
+
+// EvaluationCanceledError reports that the interpreter context was
+// canceled or expired during evaluation.
+type EvaluationCanceledError struct {
+	Err error
+}
+
+func (err EvaluationCanceledError) Error() string {
+	return fmt.Sprintf("Evaluation cancelled: %s", err.Err.Error())
+}
+
+func (err EvaluationCanceledError) Unwrap() error {
+	return err.Err
 }

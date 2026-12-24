@@ -11,12 +11,6 @@ import (
 	"github.com/talon-one/decimal"
 )
 
-func init() {
-	if err := interpreter.RegisterCoreFunction(AllOperations()...); err != nil {
-		panic(err)
-	}
-}
-
 var List = interpreter.TaFunction{
 	CommonSignature: interpreter.CommonSignature{
 		Name:       "list",

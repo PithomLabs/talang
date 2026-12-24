@@ -8,12 +8,6 @@ import (
 	"github.com/PithomLabs/talang/token"
 )
 
-func init() {
-	if err := interpreter.RegisterCoreFunction(AllOperations()...); err != nil {
-		panic(err)
-	}
-}
-
 var KV = interpreter.TaFunction{
 	CommonSignature: interpreter.CommonSignature{
 		Name:       "kv",

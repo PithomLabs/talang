@@ -34,11 +34,20 @@ func MustParse(str string) *token.TaToken {
 
 func NewInterpreter() (*Interpreter, error) {
 	interp, err := interpreter.NewInterpreter()
-	return &Interpreter{*interp}, err
+	if err != nil {
+		return nil, err
+	}
+	if err := registerCoreFunctions(interp); err != nil {
+		return nil, err
+	}
+	return &Interpreter{*interp}, nil
 }
 
 func MustNewInterpreter() *Interpreter {
 	interp := interpreter.MustNewInterpreter()
+	if err := registerCoreFunctions(interp); err != nil {
+		panic(err)
+	}
 	return &Interpreter{*interp}
 }
 

@@ -19,6 +19,10 @@ type Interpreter struct {
 	Logger            *log.Logger
 	IsDryRun          bool
 	MaxRecursiveLevel *int
+	// MaxSteps caps total evaluation steps per Evaluate call. Nil
+	// preserves the legacy unbounded behavior.
+	MaxSteps *int
+	steps    uint64
 }
 
 func NewInterpreter() (*Interpreter, error) {
@@ -58,9 +62,29 @@ func (interp *Interpreter) MustLexAndEvaluate(str string) *token.TaToken {
 }
 
 func (interp *Interpreter) Evaluate(b *token.TaToken) error {
+	interp.steps = 0
 	return interp.evaluate(b, 0)
 }
+
+// chargeStep accounts one evaluation step and enforces the step budget
+// and context cancellation. A nil MaxSteps leaves evaluation unbounded.
+func (interp *Interpreter) chargeStep() error {
+	interp.steps++
+	if interp.MaxSteps != nil && interp.steps > uint64(*interp.MaxSteps) {
+		return StepBudgetExceededError{Limit: *interp.MaxSteps}
+	}
+	if interp.Context != nil && (interp.steps == 1 || interp.steps&63 == 0) {
+		if err := interp.Context.Err(); err != nil {
+			return EvaluationCanceledError{Err: err}
+		}
+	}
+	return nil
+}
+
 func (interp *Interpreter) evaluate(b *token.TaToken, level int) error {
+	if err := interp.chargeStep(); err != nil {
+		return err
+	}
 	if interp.MaxRecursiveLevel != nil && level > *interp.MaxRecursiveLevel {
 		return &MaxRecursiveLevelReachedError{*interp.MaxRecursiveLevel}
 	}

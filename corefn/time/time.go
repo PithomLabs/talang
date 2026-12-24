@@ -12,12 +12,6 @@ import (
 	"github.com/vjeantet/jodaTime"
 )
 
-func init() {
-	if err := interpreter.RegisterCoreFunction(AllOperations()...); err != nil {
-		panic(err)
-	}
-}
-
 var After = interpreter.TaFunction{
 	CommonSignature: interpreter.CommonSignature{
 		Name:       "after",

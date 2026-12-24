@@ -7,12 +7,6 @@ import (
 	"github.com/talon-one/decimal"
 )
 
-func init() {
-	if err := interpreter.RegisterCoreFunction(AllOperations()...); err != nil {
-		panic(err)
-	}
-}
-
 var Add = interpreter.TaFunction{
 	CommonSignature: interpreter.CommonSignature{
 		Name:       "+",

@@ -5,34 +5,10 @@ import (
 	"os"
 	"testing"
 
-	"github.com/pkg/errors"
-
 	"github.com/PithomLabs/talang"
-	"github.com/PithomLabs/talang/interpreter"
 	"github.com/PithomLabs/talang/token"
 	"github.com/stretchr/testify/require"
 )
-
-func init() {
-	interpreter.RegisterCoreFunction(
-		interpreter.TaFunction{
-			CommonSignature: interpreter.CommonSignature{
-				Name:       "panic",
-				IsVariadic: true,
-				Arguments: []token.Kind{
-					token.Any,
-				},
-				Returns: token.Any,
-			},
-			Func: func(interp *interpreter.Interpreter, args ...*token.TaToken) (*token.TaToken, error) {
-				if len(args) > 0 {
-					return nil, errors.Errorf("panic: %s", token.TokenArguments(args).ToHumanReadable())
-				}
-				return nil, errors.New("panic")
-			},
-		},
-	)
-}
 
 func MustNewInterpreterWithLogger() *talang.Interpreter {
 	interp := talang.MustNewInterpreter()

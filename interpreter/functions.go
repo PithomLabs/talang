@@ -1,26 +1,11 @@
 package interpreter
 
 import (
-	"fmt"
 	"strings"
 
 	"github.com/PithomLabs/talang/token"
 	"github.com/pkg/errors"
 )
-
-var coreFunctions []TaFunction
-
-func RegisterCoreFunction(signatures ...TaFunction) error {
-	for i := 0; i < len(signatures); i++ {
-		signature := signatures[i]
-		signature.sanitize()
-		if getFunction(coreFunctions, &signature) != nil {
-			return fmt.Errorf("Function `%s' is already registered", signature.Name)
-		}
-		coreFunctions = append(coreFunctions, signature)
-	}
-	return nil
-}
 
 func (interp *Interpreter) RegisterFunction(signatures ...TaFunction) error {
 	for i := 0; i < len(signatures); i++ {
@@ -87,8 +72,6 @@ func (interp *Interpreter) registerCoreFunctions() error {
 	// template
 	interp.Functions = append(interp.Functions, setTemplateSignature)
 	interp.Functions = append(interp.Functions, templateSignature)
-
-	interp.Functions = append(interp.Functions, coreFunctions...)
 
 	// sanitize name
 	for i := range interp.Functions {

@@ -9,12 +9,6 @@ import (
 	"github.com/PithomLabs/talang/token"
 )
 
-func init() {
-	if err := interpreter.RegisterCoreFunction(AllOperations()...); err != nil {
-		panic(err)
-	}
-}
-
 var Noop = interpreter.TaFunction{
 	CommonSignature: interpreter.CommonSignature{
 		Name:        "noop",
